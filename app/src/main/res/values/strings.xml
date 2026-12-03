@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fb_accessibility_description">Shows which Facebook app is open. It does not read screen content or tap controls.</string>
+</resources>

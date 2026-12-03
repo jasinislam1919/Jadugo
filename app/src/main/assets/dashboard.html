@@ -1,0 +1,69 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+body{margin:0;font:14px system-ui,sans-serif;background:#0f1115;color:#e6e6e6;padding:12px}
+h1{font-size:18px;margin:0 0 10px}
+.card{background:#1a1d24;border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.row label{flex:1}
+input[type=text],textarea{box-sizing:border-box;background:#0f1115;color:#fff;border:1px solid #333;border-radius:8px;padding:8px}
+textarea{width:100%;margin:4px 0 8px}
+.row input[type=text]{flex:2}
+input[type=number]{width:70px;background:#0f1115;color:#fff;border:1px solid #333;border-radius:8px;padding:7px}
+button{background:#2d6cdf;color:#fff;border:0;border-radius:8px;padding:9px 12px}
+button.r{background:#c0392b}button.g{background:#2a2f3a}
+pre{white-space:pre-wrap;max-height:240px;overflow:auto;background:#000;padding:8px;border-radius:8px;font-size:12px}
+small{color:#8a93a5}summary{font-weight:bold}
+</style></head><body>
+<h1>⚡ FBX Control</h1>
+<div class="card">
+  <div class="row"><button onclick="auto()">▶ Start Auto</button><button class="r" onclick="Android.stop()">■ Stop</button><button class="g" onclick="save()">💾 Save</button></div>
+  <small>Age 📘 Facebook tab e login koro. Tarpor ekhane theke run koro.</small>
+</div>
+<div class="card"><b>Tasks</b><div id="tasks"></div></div>
+<div class="card"><b>Settings</b><div id="set"></div></div>
+<div class="card"><b>Comment tools</b>
+  <div class="row"><input type="checkbox" id="opt_likeComment"><label>Like comments (manual confirmation)</label></div>
+  <div class="row"><input type="checkbox" id="opt_replyComment"><label>Reply to comments</label></div>
+  <small>Reply text tumi set korbe. Reply copy kore Facebook-e nijে review kore Send koro.</small>
+  <textarea id="customReply" rows="3" placeholder="Tomar reply ekhane likho..."></textarea>
+  <div class="row"><button onclick="copyReply()">📋 Copy reply</button><button class="g" onclick="openFacebook()">📘 Open Facebook</button></div>
+</div>
+<div class="card"><b>Content</b> <small>(ek line = ek ta)</small><div id="content"></div></div>
+<details class="card"><summary>Advanced: selectors / texts / URLs</summary><div id="adv"></div></details>
+<div class="card"><b>Log</b><pre id="log"></pre></div>
+<script>
+const C = JSON.parse(Android.getConfig());
+const $ = id => document.getElementById(id);
+const T = [['accept','👥 Accept friend requests'],['unfollow','🚫 Unfollow'],['like','👍 Like feed posts'],['comment','💬 Comment on post URLs'],['reply','↩️ Reply to comments'],['post','📝 Auto post (text)']];
+const S = [['base','Base URL','text'],['minDelay','Min delay (sec)','number'],['maxDelay','Max delay (sec)','number'],['interval','Auto interval (min)','number']];
+const L = [['comments','Comment templates'],['replies','Reply templates'],['posts','Post texts'],['postUrls','Post URLs (full links)']];
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+$('opt_likeComment').checked = !!(C.commentOptions && C.commentOptions.like);
+$('opt_replyComment').checked = !!(C.commentOptions && C.commentOptions.reply);
+$('customReply').value = (C.replies || []).join('\n');
+$('tasks').innerHTML = T.map(([k,n]) => `<div class="row"><input type="checkbox" id="a_${k}" ${C.auto[k]?'checked':''}><label>${n}</label>${k in C.max?`<input type="number" id="m_${k}" value="${C.max[k]}">`:''}<button class="g" onclick="runOne('${k}')">Run</button></div>`).join('');
+$('set').innerHTML = S.map(([k,n,t]) => `<div class="row"><label>${n}</label><input id="s_${k}" type="${t}" value="${esc(C[k])}"></div>`).join('')
+  + `<div class="row"><input type="checkbox" id="s_keepAwake" ${C.keepAwake?'checked':''}><label>Keep screen on</label></div>`;
+$('content').innerHTML = L.map(([k,n]) => `<div>${n}<textarea id="t_${k}" rows="3">${esc(C[k].join('\n'))}</textarea></div>`).join('');
+$('adv').innerHTML = ['sel','texts','urls'].map(g => `<b>${g}</b>` + Object.keys(C[g]).map(k => `<div class="row"><label>${k}</label><input type="text" data-g="${g}" data-k="${k}" value="${esc(C[g][k])}"></div>`).join('')).join('');
+
+function save() {
+  T.forEach(([k]) => { C.auto[k] = $('a_'+k).checked; if ($('m_'+k)) C.max[k] = +$('m_'+k).value; });
+  S.forEach(([k,,t]) => { C[k] = t=='number' ? +$('s_'+k).value : $('s_'+k).value.trim(); });
+  C.keepAwake = $('s_keepAwake').checked;
+  C.commentOptions = { like: $('opt_likeComment').checked, reply: $('opt_replyComment').checked };
+  C.replies = $('customReply').value.split('\n').map(s => s.trim()).filter(Boolean);
+  L.forEach(([k]) => { C[k] = $('t_'+k).value.split('\n').map(s => s.trim()).filter(Boolean); });
+  document.querySelectorAll('[data-g]').forEach(e => { C[e.dataset.g][e.dataset.k] = e.value; });
+  Android.saveConfig(JSON.stringify(C));
+}
+function copyReply() { save(); const t = $('customReply').value.trim().split('\n')[0] || ''; if (t) Android.copyText(t); }
+function openFacebook() { Android.openFacebook(); }
+function runOne(k) { save(); Android.run(k); }
+function auto() { save(); Android.runAuto(); }
+let last = '';
+setInterval(() => { const l = Android.getLog(); if (l !== last) { last = l; $('log').textContent = l; $('log').scrollTop = 1e9; } }, 1500);
+</script></body></html>
