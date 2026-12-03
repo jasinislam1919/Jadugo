@@ -5,4 +5,4 @@
     android:notificationTimeout="500"
     android:packageNames="com.facebook.katana,com.facebook.lite"
     android:canRetrieveWindowContent="false"
-    android:description="Shows which Facebook app is open. It does not read screen content or tap controls." />
+    android:description="@string/fb_accessibility_description" />
