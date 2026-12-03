@@ -206,6 +206,9 @@ class MainActivity : Activity() {
         })
         box.addView(actionButton("Open Facebook", false) { openFacebook(FACEBOOK_PACKAGE) })
         box.addView(actionButton("Open Facebook Lite", false) { openFacebook(FACEBOOK_LITE_PACKAGE) })
+        box.addView(actionButton("Open legacy FBX control panel", true) {
+            startActivity(Intent(this, LegacyAutomationActivity::class.java))
+        })
     }
 
     private fun addDraftsCard() {
@@ -235,6 +238,10 @@ class MainActivity : Activity() {
                 }
                 startActivity(Intent.createChooser(send, "Save or send Jadugo FB backup"))
             } catch (_: Exception) { toast("Could not create backup") }
+        })
+        box.addView(actionButton("Emergency stop / open control panel", false) {
+            startActivity(Intent(this, LegacyAutomationActivity::class.java))
+            toast("Use the red Stop button in the FBX control panel to stop its active run")
         })
         box.addView(text("Backup contains local profile labels and draft metadata. Media files are not embedded; Android media permissions and original files remain on your device.", 10, Color.rgb(145, 157, 184)))
     }
