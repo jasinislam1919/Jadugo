@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:notificationTimeout="500"
+    android:packageNames="com.facebook.katana,com.facebook.lite"
+    android:canRetrieveWindowContent="false"
+    android:description="Shows which Facebook app is open. It does not read screen content or tap controls." />
